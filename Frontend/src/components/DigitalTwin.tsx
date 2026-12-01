@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { useStorage } from '../contexts/StorageContext';
-import { X, Layers, Plus, ZoomIn, ZoomOut, Maximize2, Pencil, Home, List, Sparkles, ChevronRight } from 'lucide-react';
+import { X, Layers, Plus, ZoomIn, ZoomOut, Maximize2, Pencil, Home, List, Sparkles, ChevronRight, Box, GalleryHorizontal, PackageOpen } from 'lucide-react';
 import type { Storage } from '../types';
 import { IsoRoom } from './room/IsoRoom';
+import { StripRoom } from './room/StripRoom';
+import { BoxRoom } from './room/BoxRoom';
 import { buildRoomScene } from './room/roomScene';
 import { FurnitureEditor, NEW_STORAGE } from './room/FurnitureEditor';
 import { CELL_KIND_LABELS, FURNITURE_KINDS, FURNITURE_TEMPLATES } from './room/furnitureCatalog';
@@ -15,6 +17,23 @@ interface DigitalTwinProps {
 }
 
 type Selection = { furnitureId: string; cellId: string | null } | null;
+type RoomMode = 'iso' | 'strip' | 'box';
+
+const ROOM_MODES: { key: RoomMode; label: string; Icon: typeof Box }[] = [
+  { key: 'iso', label: '立体角落', Icon: Box },
+  { key: 'strip', label: '2D 横版', Icon: GalleryHorizontal },
+  { key: 'box', label: '拆开的盒子', Icon: PackageOpen },
+];
+const ROOM_MODE_KEY = 'digitalTwin.roomMode';
+
+function readRoomMode(): RoomMode {
+  try {
+    const saved = localStorage.getItem(ROOM_MODE_KEY);
+    return saved === 'strip' || saved === 'box' ? saved : 'iso';
+  } catch {
+    return 'iso';
+  }
+}
 type Editing = { furnitureId: string; draft: StorageLayout; name: string } | null;
 
 export function DigitalTwin({ onClose }: DigitalTwinProps) {
@@ -25,6 +44,16 @@ export function DigitalTwin({ onClose }: DigitalTwinProps) {
   const [selection, setSelection] = useState<Selection>(null);
   const [editing, setEditing] = useState<Editing>(null);
   const [zoom, setZoom] = useState(1);
+  const [roomMode, setRoomModeState] = useState<RoomMode>(readRoomMode);
+  const setRoomMode = (mode: RoomMode) => {
+    setRoomModeState(mode);
+    setZoom(1);
+    try {
+      localStorage.setItem(ROOM_MODE_KEY, mode);
+    } catch {
+      // Storage can be unavailable (private mode); the choice then lasts for this session only.
+    }
+  };
   const [addOpen, setAddOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -307,7 +336,8 @@ export function DigitalTwin({ onClose }: DigitalTwinProps) {
         ) : (
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
             <div className="flex min-w-0 flex-col lg:flex-1">
-              <div className="flex items-center gap-2 overflow-x-auto px-4 py-2.5 sm:px-6">
+              <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6">
+                <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
                 {locations.length > 1 && (
                   <select
                     aria-label="选择地点"
@@ -330,7 +360,23 @@ export function DigitalTwin({ onClose }: DigitalTwinProps) {
                     {room.name}
                   </button>
                 ))}
-                <div className="relative ml-auto shrink-0">
+                </div>
+                <div className="order-last flex w-full shrink-0 justify-between rounded-2xl bg-gray-100 p-1 text-xs sm:order-none sm:w-auto" role="tablist" aria-label="房间视图">
+                  {ROOM_MODES.map(({ key, label, Icon }) => (
+                    <button
+                      key={key}
+                      role="tab"
+                      aria-selected={roomMode === key}
+                      data-room-mode-button={key}
+                      onClick={() => setRoomMode(key)}
+                      className={`flex flex-1 items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 whitespace-nowrap transition-colors sm:flex-none ${roomMode === key ? 'bg-white text-mint-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div className="relative shrink-0">
                   <button
                     disabled={!roomId}
                     onClick={() => setAddOpen((o) => !o)}
@@ -352,19 +398,25 @@ export function DigitalTwin({ onClose }: DigitalTwinProps) {
 
               <div className="relative mx-3 mb-3 aspect-[10/9] min-h-[280px] overflow-hidden rounded-3xl border border-gray-200/70 cozy-scene sm:mx-6 lg:mb-6 lg:aspect-auto lg:flex-1">
                 {roomId ? (
-                  <div className="h-full w-full overflow-auto">
-                    <IsoRoom
-                      className="block"
-                      scene={scene}
-                      counts={counts}
-                      selectedFurnitureId={selection?.furnitureId ?? null}
-                      selectedCellId={selection?.cellId ?? null}
-                      onSelectFurniture={(id) => !editing && setSelection({ furnitureId: id, cellId: null })}
-                      onSelectCell={(furnitureId, cellId) => !editing && setSelection({ furnitureId, cellId })}
-                      onClearSelection={() => !editing && setSelection(null)}
-                      mascot
-                      style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}
-                    />
+                  <div className="h-full w-full overflow-auto" data-room-mode={roomMode}>
+                    {(() => {
+                      const viewProps = {
+                        scene,
+                        counts,
+                        selectedFurnitureId: selection?.furnitureId ?? null,
+                        selectedCellId: selection?.cellId ?? null,
+                        onSelectFurniture: (id: string) => !editing && setSelection({ furnitureId: id, cellId: null }),
+                        onSelectCell: (furnitureId: string, cellId: string) => !editing && setSelection({ furnitureId, cellId }),
+                        onClearSelection: () => !editing && setSelection(null),
+                        className: 'block',
+                      };
+                      if (roomMode === 'strip') {
+                        // Height-driven so the strip keeps its proportions and scrolls sideways on narrow screens.
+                        return <StripRoom {...viewProps} style={{ height: `${zoom * 100}%`, width: 'auto', maxWidth: 'none' }} />;
+                      }
+                      const size = { width: `${zoom * 100}%`, height: `${zoom * 100}%` };
+                      return roomMode === 'box' ? <BoxRoom {...viewProps} style={size} /> : <IsoRoom {...viewProps} style={size} />;
+                    })()}
                   </div>
                 ) : (
                   <div className="flex h-full items-center justify-center p-6 text-center text-sm text-gray-500">还没有房间，先在「储物空间」里添加一个房间吧</div>

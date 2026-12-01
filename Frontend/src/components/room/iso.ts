@@ -14,6 +14,9 @@ export const EY: Vec = [-Math.sin(THETA) * SCALE, Math.cos(THETA) * Math.sin(PHI
 export const EZ: Vec = [0, -Math.cos(PHI) * SCALE];
 const DOWN: Vec = [0, Math.cos(PHI) * SCALE];
 
+/** Projects a 3D direction (no translation). */
+export const projectVec = (x: number, y: number, z: number): Vec => project(x, y, z);
+
 export function project(x: number, y: number, z: number): Vec {
   return [x * EX[0] + y * EY[0], x * EX[1] + y * EY[1] + z * EZ[1]];
 }
@@ -43,28 +46,45 @@ export const roomPlanes = (width: number, depth: number, height: number) => ({
   height,
 });
 
+/** Screen-space image of a piece's local axes; `origin` is local (0, 0, 0) including elevation. */
+export interface ScreenBasis {
+  origin: Vec;
+  U: Vec;
+  D: Vec;
+  Z: Vec;
+}
+
+const cross = (a: Vec, b: Vec) => a[0] * b[1] - a[1] * b[0];
+
+/** Basis of a piece standing in the isometric corner room. */
+export function isoBasis(layout: StorageLayout): ScreenBasis {
+  const base = layout.elevation ?? 0;
+  if (layout.wall === 'back') {
+    return { origin: project(layout.offset, 0, base), U: EX, D: EY, Z: EZ };
+  }
+  return { origin: project(0, layout.offset + layout.width, base), U: neg(EY), D: EX, Z: EZ };
+}
+
 /**
  * Local frame of a furniture piece: u runs along the wall (left to right as seen by the viewer),
  * d away from the wall, z up. Faces drawn through these frames use local units (dm).
  */
-export function furnitureFrame(layout: StorageLayout) {
-  const { wall, offset, width } = layout;
-  const base = layout.elevation ?? 0;
-  const uVec: Vec = wall === 'back' ? EX : neg(EY);
-  const dVec: Vec = wall === 'back' ? EY : EX;
-  const world = (u: number, d: number, z: number): [number, number, number] =>
-    wall === 'back' ? [offset + u, d, base + z] : [d, offset + width - u, base + z];
-  const P = (u: number, d: number, z: number) => project(...world(u, d, z));
-  /** The end face the viewer can see. */
-  const visibleEnd = wall === 'back' ? 'right' : 'left';
+export function furnitureFrame(layout: StorageLayout, basis: ScreenBasis = isoBasis(layout)) {
+  const { origin, U, D, Z } = basis;
+  const down = neg(Z);
+  const P = (u: number, d: number, z: number): Vec => [
+    origin[0] + u * U[0] + d * D[0] + z * Z[0],
+    origin[1] + u * U[1] + d * D[1] + z * Z[1],
+  ];
+  /** The end face the viewer can see: the one on the same side of the up axis as the depth axis' far end. */
+  const visibleEnd: 'left' | 'right' = Math.sign(cross(Z, U)) === Math.sign(cross(Z, neg(D))) ? 'right' : 'left';
 
   return {
     P,
-    world,
     visibleEnd,
-    front: (d: number, zTop: number) => affine(P(0, d, zTop), uVec, DOWN),
-    side: (u: number, zTop: number) => affine(P(u, 0, zTop), dVec, DOWN),
-    top: (z: number) => affine(P(0, 0, z), uVec, dVec),
+    front: (d: number, zTop: number) => affine(P(0, d, zTop), U, down),
+    side: (u: number, zTop: number) => affine(P(u, 0, zTop), D, down),
+    top: (z: number) => affine(P(0, 0, z), U, D),
     /** Visible faces of an axis-aligned box in local coordinates. */
     box(u0: number, u1: number, d0: number, d1: number, z0: number, z1: number) {
       const su = visibleEnd === 'right' ? u1 : u0;

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { Storage } from '../../types';
 import { bindChildren, inferKind, isValidLayout, templateLayout, countCells } from '../../components/room/furnitureCatalog';
 import { buildRoomScene } from '../../components/room/roomScene';
-import { footprint } from '../../components/room/iso';
+import { footprint, furnitureFrame } from '../../components/room/iso';
 
 const storage = (id: string, name: string, parentStorageId?: string, created_at = '2026-01-01'): Storage => ({
   id,
@@ -84,5 +84,17 @@ describe('buildRoomScene', () => {
     const scene = buildRoomScene([{ ...storage('s', '衣柜'), layout: saved }, storage('x', '衣柜')], () => [], { x: draft });
     expect(scene.pieces.find((p) => p.storage.id === 's')!.layout).toEqual(saved);
     expect(scene.pieces.find((p) => p.storage.id === 'x')!.layout.kind).toBe('desk');
+  });
+});
+
+describe('furnitureFrame', () => {
+  it('shows the side face that faces the viewer for any screen basis', () => {
+    const back = templateLayout('dresser');
+    const left = { ...templateLayout('bed'), wall: 'left' as const };
+    expect(furnitureFrame(back).visibleEnd).toBe('right');
+    expect(furnitureFrame(left).visibleEnd).toBe('left');
+    const strip = furnitureFrame(left, { origin: [0, 0], U: [20, 0], D: [-5, 6], Z: [0, -20] });
+    expect(strip.visibleEnd).toBe('right');
+    expect(strip.P(1, 0, 1)).toEqual([20, -20]);
   });
 });

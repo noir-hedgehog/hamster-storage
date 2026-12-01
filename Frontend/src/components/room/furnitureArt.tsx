@@ -293,6 +293,8 @@ function CellArt({ g, ctx, kindOverride }: { g: CellGeometry; ctx: CellArtContex
 
 export interface PieceProps {
   layout: StorageLayout;
+  /** Defaults to the isometric corner-room frame. */
+  frame?: FurnitureFrame;
   storageId: string;
   counts: Record<string, number>;
   selected: boolean;
@@ -322,6 +324,7 @@ function CellHits({ cells, selectedCellId, onSelectCell }: { cells: CellGeometry
             <rect
               data-compartment={g.cell.storageId ?? g.cell.id}
               className={`iso-cell${selected ? ' is-selected' : ''}`}
+              fill="transparent"
               x={g.u} y={g.v} width={g.w} height={g.h} rx="0.3"
               onClick={(e) => {
                 e.stopPropagation();
@@ -643,7 +646,7 @@ function Basket(props: PieceProps & { frame: FurnitureFrame; finish: Finish; cel
 
 export function FurniturePiece(props: PieceProps) {
   const { layout, selected, onSelectFurniture, selectedCellId, onSelectCell } = props;
-  const frame = furnitureFrame(layout);
+  const frame = props.frame ?? furnitureFrame(layout);
   const finish = FINISHES[layout.finish ?? 'pine'] ?? FINISHES.pine;
   const cells = cellGeometry(layout, frame);
   const inner = { ...props, frame, finish, cells };

@@ -203,25 +203,3 @@ export function BookStack({ x, y, s = 1 }: SpriteProps) {
     </g>
   );
 }
-
-export function Hamster({ x, y, s = 1 }: SpriteProps) {
-  return (
-    <g transform={at(x, y, s)} pointerEvents="none">
-      <ellipse cx="0" cy="1" rx="17" ry="4" fill="#6e4523" opacity="0.15" />
-      <ellipse cx="0" cy="-12" rx="15" ry="13" fill="#f2b56b" />
-      <ellipse cx="2" cy="-8" rx="10" ry="8.5" fill="#fff6ea" />
-      <circle cx="-9" cy="-24" r="4.2" fill="#f2b56b" />
-      <circle cx="-9" cy="-24" r="2.4" fill="#f4c2b8" />
-      <circle cx="8" cy="-25" r="4.2" fill="#f2b56b" />
-      <circle cx="8" cy="-25" r="2.4" fill="#f4c2b8" />
-      <circle cx="-4" cy="-15" r="1.7" fill="#3d2c22" />
-      <circle cx="6" cy="-15" r="1.7" fill="#3d2c22" />
-      <circle cx="-3.5" cy="-15.6" r="0.5" fill="#fff" />
-      <circle cx="6.5" cy="-15.6" r="0.5" fill="#fff" />
-      <ellipse cx="1" cy="-12" rx="1.3" ry="0.9" fill="#e48e85" />
-      <ellipse cx="-8" cy="-11" rx="2.5" ry="1.5" fill="#f4a9a0" opacity="0.6" />
-      <ellipse cx="10" cy="-11" rx="2.5" ry="1.5" fill="#f4a9a0" opacity="0.6" />
-      <rect x="-6" y="-7" width="12" height="7" rx="1" fill="url(#cz-gingham-px)" stroke="#e5c37a" strokeWidth="0.5" />
-    </g>
-  );
-}
