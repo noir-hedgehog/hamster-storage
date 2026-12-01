@@ -31,20 +31,30 @@ function runSeed() {
   `);
   roomIds.forEach((id, i) => roomStmt.run(id, roomNames[i], SEED_LOCATION_ID, now, now));
 
-  // 3. Storages (客厅 2, 卧室 2, 厨房 2)
-  const storages: [string, string, string][] = [
-    ['storage_seed_1', '电视柜', 'room_seed_1'],
-    ['storage_seed_2', '茶几抽屉', 'room_seed_1'],
-    ['storage_seed_3', '衣柜', 'room_seed_2'],
-    ['storage_seed_4', '床头柜', 'room_seed_2'],
-    ['storage_seed_5', '橱柜', 'room_seed_3'],
-    ['storage_seed_6', '冰箱', 'room_seed_3'],
+  // 3. Storages：顶层为家具，带 parent 的为家具里的收纳格（数字孪生视图会据此生成等距房间）
+  const storages: [string, string, string, string | null][] = [
+    ['storage_seed_1', '电视柜', 'room_seed_1', null],
+    ['storage_seed_2', '茶几抽屉', 'room_seed_1', null],
+    ['storage_seed_3', '衣柜', 'room_seed_2', null],
+    ['storage_seed_4', '床头柜', 'room_seed_2', null],
+    ['storage_seed_5', '橱柜', 'room_seed_3', null],
+    ['storage_seed_6', '冰箱', 'room_seed_3', null],
+    ['storage_seed_7', '书架', 'room_seed_2', null],
+    ['storage_seed_8', '斗柜', 'room_seed_2', null],
+    ['storage_seed_9', '床', 'room_seed_2', null],
+    ['storage_seed_10', '洞洞板', 'room_seed_2', null],
+    ['storage_seed_3_1', '挂衣区', 'room_seed_2', 'storage_seed_3'],
+    ['storage_seed_3_2', '上层格子', 'room_seed_2', 'storage_seed_3'],
+    ['storage_seed_7_1', '小说格', 'room_seed_2', 'storage_seed_7'],
+    ['storage_seed_8_1', '第一层抽屉', 'room_seed_2', 'storage_seed_8'],
+    ['storage_seed_8_2', '第二层抽屉', 'room_seed_2', 'storage_seed_8'],
+    ['storage_seed_9_1', '床底抽屉', 'room_seed_2', 'storage_seed_9'],
   ];
   const storageStmt = db.prepare(`
     INSERT INTO storages (id, name, type, room_id, parent_storage_id, description, icon, created_at, updated_at)
-    VALUES (?, ?, 'storage', ?, NULL, NULL, NULL, ?, ?)
+    VALUES (?, ?, 'storage', ?, ?, NULL, NULL, ?, ?)
   `);
-  storages.forEach(([id, name, roomId]) => storageStmt.run(id, name, roomId, now, now));
+  storages.forEach(([id, name, roomId, parentId]) => storageStmt.run(id, name, roomId, parentId, now, now));
 
   // 4. Tag groups
   const tagGroups: [string, string, string | null][] = [
@@ -104,13 +114,22 @@ function runSeed() {
     { id: 'item_seed_1', name: '蓝牙耳机', description: '无线入耳式', storage_id: 'storage_seed_1', category_id: 'cat_seed_2', price: 299, quantity: 1, unit: '件', expiry_date: null, tag_ids: ['tag_seed_1'] },
     { id: 'item_seed_2', name: '充电器', description: '手机快充', storage_id: 'storage_seed_1', category_id: 'cat_seed_2', price: 89, quantity: 2, unit: '个', expiry_date: null, tag_ids: ['tag_seed_1'] },
     { id: 'item_seed_3', name: '笔记本电脑', description: '办公用', storage_id: 'storage_seed_2', category_id: 'cat_seed_3', price: 5999, quantity: 1, unit: '台', expiry_date: null, tag_ids: ['tag_seed_1', 'tag_seed_6'] },
-    { id: 'item_seed_4', name: 'T恤', description: '纯棉', storage_id: 'storage_seed_3', category_id: null, price: null, quantity: 5, unit: '件', expiry_date: null, tag_ids: ['tag_seed_3'] },
-    { id: 'item_seed_5', name: '羽绒服', description: '冬季', storage_id: 'storage_seed_3', category_id: null, price: 499, quantity: 1, unit: '件', expiry_date: null, tag_ids: ['tag_seed_4'] },
+    { id: 'item_seed_4', name: 'T恤', description: '纯棉', storage_id: 'storage_seed_3_2', category_id: null, price: null, quantity: 5, unit: '件', expiry_date: null, tag_ids: ['tag_seed_3'] },
+    { id: 'item_seed_5', name: '羽绒服', description: '冬季', storage_id: 'storage_seed_3_1', category_id: null, price: 499, quantity: 1, unit: '件', expiry_date: null, tag_ids: ['tag_seed_4'] },
     { id: 'item_seed_6', name: '闹钟', description: '床头闹钟', storage_id: 'storage_seed_4', category_id: null, price: 49, quantity: 1, unit: '个', expiry_date: null, tag_ids: ['tag_seed_1'] },
     { id: 'item_seed_7', name: '洗洁精', description: '餐具清洁', storage_id: 'storage_seed_5', category_id: 'cat_seed_5', price: 15, quantity: 2, unit: '瓶', expiry_date: null, tag_ids: ['tag_seed_1', 'tag_seed_5'] },
     { id: 'item_seed_8', name: '保鲜袋', description: '食品用', storage_id: 'storage_seed_5', category_id: 'cat_seed_6', price: 12, quantity: 1, unit: '卷', expiry_date: null, tag_ids: ['tag_seed_5'] },
     { id: 'item_seed_9', name: '牛奶', description: '鲜牛奶', storage_id: 'storage_seed_6', category_id: null, price: 8, quantity: 3, unit: '盒', expiry_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10), tag_ids: [] },
     { id: 'item_seed_10', name: '鸡蛋', description: '一盒', storage_id: 'storage_seed_6', category_id: null, price: 18, quantity: 1, unit: '盒', expiry_date: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10), tag_ids: [] },
+    { id: 'item_seed_11', name: '针织开衫', description: '米白色', storage_id: 'storage_seed_3_1', category_id: null, price: 199, quantity: 1, unit: '件', expiry_date: null, tag_ids: ['tag_seed_3'] },
+    { id: 'item_seed_12', name: '衬衫', description: '通勤', storage_id: 'storage_seed_3_1', category_id: null, price: 159, quantity: 2, unit: '件', expiry_date: null, tag_ids: ['tag_seed_1'] },
+    { id: 'item_seed_13', name: '围巾', description: '格纹', storage_id: 'storage_seed_3_2', category_id: null, price: 89, quantity: 1, unit: '条', expiry_date: null, tag_ids: ['tag_seed_4'] },
+    { id: 'item_seed_14', name: '小说', description: '睡前读物', storage_id: 'storage_seed_7_1', category_id: null, price: 45, quantity: 6, unit: '本', expiry_date: null, tag_ids: [] },
+    { id: 'item_seed_15', name: '相册', description: '旅行照片', storage_id: 'storage_seed_7_1', category_id: null, price: null, quantity: 2, unit: '本', expiry_date: null, tag_ids: ['tag_seed_2'] },
+    { id: 'item_seed_16', name: '袜子', description: '棉袜', storage_id: 'storage_seed_8_1', category_id: null, price: 9.9, quantity: 10, unit: '双', expiry_date: null, tag_ids: ['tag_seed_1'] },
+    { id: 'item_seed_17', name: '毛衣', description: '羊毛', storage_id: 'storage_seed_8_2', category_id: null, price: 299, quantity: 3, unit: '件', expiry_date: null, tag_ids: ['tag_seed_4'] },
+    { id: 'item_seed_18', name: '冬被', description: '换季收纳', storage_id: 'storage_seed_9_1', category_id: null, price: 399, quantity: 1, unit: '床', expiry_date: null, tag_ids: ['tag_seed_4', 'tag_seed_2'] },
+    { id: 'item_seed_19', name: '帆布包', description: '格纹托特包', storage_id: 'storage_seed_10', category_id: null, price: 69, quantity: 1, unit: '个', expiry_date: null, tag_ids: ['tag_seed_1'] },
   ];
 
   const itemStmt = db.prepare(`
@@ -145,19 +164,15 @@ function runSeed() {
     }
   }
 
-  console.log('种子数据写入完成：1 个地点、3 个房间、6 个收纳、3 个标签组、6 个标签、6 个分类、10 个物品。');
+  console.log(`种子数据写入完成：1 个地点、${roomIds.length} 个房间、${storages.length} 个收纳、${tagGroups.length} 个标签组、${tags.length} 个标签、${categories.length} 个分类、${items.length} 个物品。`);
 }
 
 function main() {
   const force = process.argv.includes('--force');
   if (force) {
     console.log('--force: 清除已有种子数据后重新插入...');
-    const seedItemIds = [
-      'item_seed_1', 'item_seed_2', 'item_seed_3', 'item_seed_4', 'item_seed_5',
-      'item_seed_6', 'item_seed_7', 'item_seed_8', 'item_seed_9', 'item_seed_10',
-    ];
-    db.prepare('DELETE FROM item_tags WHERE item_id IN (?,?,?,?,?,?,?,?,?,?)').run(...seedItemIds);
-    db.prepare('DELETE FROM items WHERE id IN (?,?,?,?,?,?,?,?,?,?)').run(...seedItemIds);
+    db.prepare("DELETE FROM item_tags WHERE item_id LIKE 'item_seed_%'").run();
+    db.prepare("DELETE FROM items WHERE id LIKE 'item_seed_%'").run();
     db.prepare("DELETE FROM categories WHERE id LIKE 'cat_seed_%'").run();
     db.prepare("DELETE FROM tags WHERE id LIKE 'tag_seed_%'").run();
     db.prepare("DELETE FROM tag_groups WHERE id LIKE 'tg_seed_%'").run();

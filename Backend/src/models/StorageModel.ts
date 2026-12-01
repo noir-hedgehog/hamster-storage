@@ -1,66 +1,72 @@
 import db from '../db/database';
-import { Storage, CreateStorageDto, UpdateStorageDto } from '../types';
+import { Storage, CreateStorageDto, UpdateStorageDto, StorageLayout } from '../types';
+
+function parseLayout(raw: unknown): StorageLayout | undefined {
+  if (typeof raw !== 'string' || raw === '') return undefined;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function serializeLayout(layout: StorageLayout | null | undefined): string | null {
+  return layout ? JSON.stringify(layout) : null;
+}
+
+type StorageRow = Record<string, unknown> & {
+  id: string;
+  name: string;
+  type: 'storage';
+  room_id: string;
+  parent_storage_id?: string | null;
+  floorplan_x?: number | null;
+  floorplan_y?: number | null;
+  floorplan_width?: number | null;
+  floorplan_height?: number | null;
+  floorplan_rotation?: number | null;
+  layout?: unknown;
+};
+
+function mapRow(s: StorageRow): Storage {
+  return {
+    ...s,
+    roomId: s.room_id,
+    parentStorageId: s.parent_storage_id || undefined,
+    floorplanX: s.floorplan_x || undefined,
+    floorplanY: s.floorplan_y || undefined,
+    floorplanWidth: s.floorplan_width || undefined,
+    floorplanHeight: s.floorplan_height || undefined,
+    floorplanRotation: s.floorplan_rotation || undefined,
+    layout: parseLayout(s.layout),
+  } as Storage;
+}
 
 export class StorageModel {
   static findAll(): Storage[] {
     const stmt = db.prepare('SELECT * FROM storages ORDER BY created_at DESC');
     const results = stmt.all() as any[];
-    return results.map(s => ({
-      ...s,
-      roomId: s.room_id,
-      parentStorageId: s.parent_storage_id || undefined,
-      floorplanX: s.floorplan_x || undefined,
-      floorplanY: s.floorplan_y || undefined,
-      floorplanWidth: s.floorplan_width || undefined,
-      floorplanHeight: s.floorplan_height || undefined,
-      floorplanRotation: s.floorplan_rotation || undefined,
-    }));
+    return results.map(mapRow);
   }
 
   static findById(id: string): Storage | null {
     const stmt = db.prepare('SELECT * FROM storages WHERE id = ?');
     const result = stmt.get(id) as any;
     if (!result) return null;
-    return {
-      ...result,
-      roomId: result.room_id,
-      parentStorageId: result.parent_storage_id || undefined,
-      floorplanX: result.floorplan_x || undefined,
-      floorplanY: result.floorplan_y || undefined,
-      floorplanWidth: result.floorplan_width || undefined,
-      floorplanHeight: result.floorplan_height || undefined,
-      floorplanRotation: result.floorplan_rotation || undefined,
-    };
+    return mapRow(result);
   }
 
   static findByRoomId(roomId: string): Storage[] {
     const stmt = db.prepare('SELECT * FROM storages WHERE room_id = ? AND (parent_storage_id IS NULL OR parent_storage_id = \'\') ORDER BY created_at DESC');
     const results = stmt.all(roomId) as any[];
-    return results.map(s => ({
-      ...s,
-      roomId: s.room_id,
-      parentStorageId: s.parent_storage_id || undefined,
-      floorplanX: s.floorplan_x || undefined,
-      floorplanY: s.floorplan_y || undefined,
-      floorplanWidth: s.floorplan_width || undefined,
-      floorplanHeight: s.floorplan_height || undefined,
-      floorplanRotation: s.floorplan_rotation || undefined,
-    }));
+    return results.map(mapRow);
   }
 
   static findByParentStorageId(parentStorageId: string): Storage[] {
     const stmt = db.prepare('SELECT * FROM storages WHERE parent_storage_id = ? ORDER BY created_at DESC');
     const results = stmt.all(parentStorageId) as any[];
-    return results.map(s => ({
-      ...s,
-      roomId: s.room_id,
-      parentStorageId: s.parent_storage_id || undefined,
-      floorplanX: s.floorplan_x || undefined,
-      floorplanY: s.floorplan_y || undefined,
-      floorplanWidth: s.floorplan_width || undefined,
-      floorplanHeight: s.floorplan_height || undefined,
-      floorplanRotation: s.floorplan_rotation || undefined,
-    }));
+    return results.map(mapRow);
   }
 
   static create(data: CreateStorageDto): Storage {
@@ -68,11 +74,11 @@ export class StorageModel {
     const now = new Date().toISOString();
     
     const stmt = db.prepare(`
-      INSERT INTO storages (id, name, type, room_id, parent_storage_id, description, icon, created_at, updated_at)
-      VALUES (?, ?, 'storage', ?, ?, ?, ?, ?, ?)
+      INSERT INTO storages (id, name, type, room_id, parent_storage_id, description, icon, layout, created_at, updated_at)
+      VALUES (?, ?, 'storage', ?, ?, ?, ?, ?, ?, ?)
     `);
     
-    // 参数顺序：id, name, room_id, parent_storage_id, description, icon, created_at, updated_at
+    // 参数顺序：id, name, room_id, parent_storage_id, description, icon, layout, created_at, updated_at
     const parentStorageId = data.parentStorageId || null;
     
     stmt.run(
@@ -82,6 +88,7 @@ export class StorageModel {
       parentStorageId, 
       data.description || null, 
       data.icon || null, 
+      serializeLayout(data.layout),
       now, 
       now
     );
@@ -131,6 +138,10 @@ export class StorageModel {
     if (data.floorplanRotation !== undefined) {
       updates.push('floorplan_rotation = ?');
       values.push(data.floorplanRotation);
+    }
+    if (data.layout !== undefined) {
+      updates.push('layout = ?');
+      values.push(serializeLayout(data.layout));
     }
 
     if (updates.length === 0) return existing;

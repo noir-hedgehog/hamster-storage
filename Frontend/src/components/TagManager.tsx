@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useStorage } from '../contexts/StorageContext';
 import { TagGroup, Tag } from '../types';
 import { X, Plus, Edit2, Trash2, Tag as TagIcon, Folder } from 'lucide-react';
+import { defaultTagColor } from '../styles/cozyPalette';
 
 interface TagManagerProps {
   onClose: () => void;
@@ -385,7 +386,7 @@ export function TagManager({ onClose }: TagManagerProps) {
                 <div className="flex items-center gap-3">
                   <input
                     type="color"
-                    value={groupFormData.color || '#3B82F6'}
+                    value={groupFormData.color || defaultTagColor}
                     onChange={e => setGroupFormData({ ...groupFormData, color: e.target.value })}
                     className="w-16 h-10 border border-gray-300 rounded-lg cursor-pointer"
                   />
@@ -393,7 +394,7 @@ export function TagManager({ onClose }: TagManagerProps) {
                     type="text"
                     value={groupFormData.color}
                     onChange={e => setGroupFormData({ ...groupFormData, color: e.target.value })}
-                    placeholder="#3B82F6"
+                    placeholder={defaultTagColor}
                     className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:outline-none ring-mint"
                   />
                 </div>
@@ -502,7 +503,7 @@ export function TagManager({ onClose }: TagManagerProps) {
                 <div className="flex items-center gap-3">
                   <input
                     type="color"
-                    value={tagFormData.color || '#3B82F6'}
+                    value={tagFormData.color || defaultTagColor}
                     onChange={e => setTagFormData({ ...tagFormData, color: e.target.value })}
                     className="w-16 h-10 border border-gray-300 rounded-lg cursor-pointer"
                   />
@@ -510,7 +511,7 @@ export function TagManager({ onClose }: TagManagerProps) {
                     type="text"
                     value={tagFormData.color}
                     onChange={e => setTagFormData({ ...tagFormData, color: e.target.value })}
-                    placeholder="#3B82F6"
+                    placeholder={defaultTagColor}
                     className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:outline-none ring-mint"
                   />
                 </div>

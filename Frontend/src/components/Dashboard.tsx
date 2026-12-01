@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { useStorage } from '../contexts/StorageContext';
 import { Package, TrendingUp, AlertCircle, Home, DollarSign, Calendar, TrendingDown, Clock } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import { chartColors } from '../styles/cozyPalette';
 
 export function Dashboard() {
   const { locations, rooms, storages, items, alerts, categories } = useStorage();
@@ -205,11 +206,11 @@ export function Dashboard() {
           {stats.topCategories.length > 0 ? (
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={stats.topCategories}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                <XAxis dataKey="name" stroke={chartColors.axis} />
+                <YAxis stroke={chartColors.axis} />
                 <Tooltip />
-                <Bar dataKey="value" fill="#3b82f6" />
+                <Bar dataKey="value" fill={chartColors.primary} radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -228,22 +229,22 @@ export function Dashboard() {
               <PieChart>
                 <Pie
                   data={[
-                    { name: '正常', value: stats.expiryStats.normal, color: '#10b981' },
-                    { name: '即将过期', value: stats.expiryStats.expiring, color: '#f59e0b' },
-                    { name: '已过期', value: stats.expiryStats.expired, color: '#ef4444' },
+                    { name: '正常', value: stats.expiryStats.normal, color: chartColors.ok },
+                    { name: '即将过期', value: stats.expiryStats.expiring, color: chartColors.warn },
+                    { name: '已过期', value: stats.expiryStats.expired, color: chartColors.danger },
                   ]}
                   cx="50%"
                   cy="50%"
                   labelLine={false}
                   label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
                   outerRadius={80}
-                  fill="#8884d8"
+                  fill={chartColors.primary}
                   dataKey="value"
                 >
                   {[
-                    { name: '正常', value: stats.expiryStats.normal, color: '#10b981' },
-                    { name: '即将过期', value: stats.expiryStats.expiring, color: '#f59e0b' },
-                    { name: '已过期', value: stats.expiryStats.expired, color: '#ef4444' },
+                    { name: '正常', value: stats.expiryStats.normal, color: chartColors.ok },
+                    { name: '即将过期', value: stats.expiryStats.expiring, color: chartColors.warn },
+                    { name: '已过期', value: stats.expiryStats.expired, color: chartColors.danger },
                   ].map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
@@ -265,11 +266,11 @@ export function Dashboard() {
             </h3>
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={stats.locationStats} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis type="number" />
-                <YAxis dataKey="name" type="category" width={80} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chartColors.grid} />
+                <XAxis type="number" stroke={chartColors.axis} />
+                <YAxis dataKey="name" type="category" width={80} stroke={chartColors.axis} />
                 <Tooltip />
-                <Bar dataKey="value" fill="#8b5cf6" />
+                <Bar dataKey="value" fill={chartColors.secondary} radius={[0, 8, 8, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

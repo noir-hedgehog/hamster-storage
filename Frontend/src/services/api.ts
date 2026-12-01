@@ -1,3 +1,4 @@
+import type { StorageLayout } from '../types';
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api/v1';
 
 interface ApiResponse<T> {
@@ -133,6 +134,7 @@ class ApiClient {
     parentStorageId?: string;
     description?: string;
     icon?: string;
+    layout?: StorageLayout;
   }) {
     // 确保 undefined 值被转换为 null，以便正确传递到后端
     const payload: any = {
@@ -147,6 +149,9 @@ class ApiClient {
     }
     if (data.icon !== undefined) {
       payload.icon = data.icon || null;
+    }
+    if (data.layout !== undefined) {
+      payload.layout = data.layout;
     }
     return this.request<any>('/storages', {
       method: 'POST',
@@ -291,6 +296,7 @@ class ApiClient {
       floorplanWidth?: number;
       floorplanHeight?: number;
       floorplanRotation?: number;
+      layout?: StorageLayout | null;
     }
   ) {
     return this.request<any>(`/storages/${id}`, {

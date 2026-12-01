@@ -65,6 +65,7 @@ export function initializeDatabase() {
       floorplan_width REAL,
       floorplan_height REAL,
       floorplan_rotation REAL DEFAULT 0,
+      layout TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE CASCADE,
@@ -285,6 +286,24 @@ export function initializeDatabase() {
     }
   } catch (error) {
     console.warn('检查 storages 平面图布局列时出错:', error);
+  }
+
+  // 数据库迁移：为 storages 表添加家具/收纳格布局列（JSON）
+  try {
+    const checkStorageLayout = db.prepare(`
+      SELECT COUNT(*) as count
+      FROM pragma_table_info('storages')
+      WHERE name = 'layout'
+    `);
+    const storageLayoutResult = checkStorageLayout.get() as { count: number };
+
+    if (storageLayoutResult.count === 0) {
+      console.log('正在迁移数据库：为 storages 表添加 layout 列...');
+      db.exec(`ALTER TABLE storages ADD COLUMN layout TEXT;`);
+      console.log('数据库迁移完成：已为 storages 添加 layout 列');
+    }
+  } catch (error) {
+    console.warn('检查 storages layout 列时出错:', error);
   }
 
   // 创建索引

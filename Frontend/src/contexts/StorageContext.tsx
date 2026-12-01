@@ -20,7 +20,7 @@ interface StorageContextType {
   addRoom: (room: Omit<Room, 'id'>) => Promise<void>;
   updateRoom: (id: string, room: Partial<Room>) => Promise<void>;
   deleteRoom: (id: string) => Promise<void>;
-  addStorage: (storage: Omit<Storage, 'id'>) => Promise<void>;
+  addStorage: (storage: Omit<Storage, 'id'>) => Promise<Storage>;
   updateStorage: (id: string, storage: Partial<Storage>) => Promise<void>;
   deleteStorage: (id: string) => Promise<void>;
   addItem: (item: Omit<Item, 'id'>) => Promise<void>;
@@ -227,8 +227,10 @@ export function StorageProvider({ children }: { children: ReactNode }) {
         parentStorageId: storage.parentStorageId,
         description: storage.description,
         icon: storage.icon,
+        layout: storage.layout ?? undefined,
       });
       setStorages(prev => [...prev, newStorage]);
+      return newStorage;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : '创建收纳位置失败';
       setError(errorMessage);
@@ -242,6 +244,7 @@ export function StorageProvider({ children }: { children: ReactNode }) {
         name: storage.name,
         description: storage.description,
         icon: storage.icon,
+        layout: storage.layout,
       });
       setStorages(prev => prev.map(s => (s.id === id ? updated : s)));
     } catch (err) {

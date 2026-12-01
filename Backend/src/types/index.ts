@@ -37,9 +37,13 @@ export interface Storage {
   floorplanWidth?: number;
   floorplanHeight?: number;
   floorplanRotation?: number;
+  layout?: StorageLayout; // 等距房间预览中的家具与收纳格布局
   created_at?: string;
   updated_at?: string;
 }
+
+/** 家具布局为前端定义的 JSON 结构，后端只做存取。 */
+export type StorageLayout = Record<string, unknown>;
 
 export interface Category {
   id: string;
@@ -142,6 +146,7 @@ export interface CreateStorageDto {
   parentStorageId?: string;
   description?: string;
   icon?: string;
+  layout?: StorageLayout | null;
 }
 
 export interface UpdateStorageDto {
@@ -154,6 +159,7 @@ export interface UpdateStorageDto {
   floorplanWidth?: number;
   floorplanHeight?: number;
   floorplanRotation?: number;
+  layout?: StorageLayout | null;
 }
 
 export interface CreateCategoryDto {

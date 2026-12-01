@@ -1,103 +1,313 @@
-/* 薄荷绿主色 + 毛玻璃 + 卡片动效 */
+/*
+ * 温馨木质主题（Cozy wood theme）
+ * 参考：浅松木、奶油白、浅粉墙面、黄色格纹、绿植。
+ * 通过覆盖 Tailwind 调色板 token 统一全站风格：组件里的 gray-* / red-* / mint-* 等类名
+ * 不需要改动即可换肤。mint-* 为历史命名，现映射为松木主色。
+ */
+@theme {
+  --font-sans: ui-rounded, "Nunito", "PingFang SC", "Hiragino Sans GB", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+
+  --color-white: #fffdf9;
+  --color-black: #2a1e17;
+
+  /* 可可色中性色（文字 / 边框 / 背景） */
+  --color-gray-50: #fbf7f1;
+  --color-gray-100: #f6efe5;
+  --color-gray-200: #ecdfd0;
+  --color-gray-300: #dccab6;
+  --color-gray-400: #bea893;
+  --color-gray-500: #9c846f;
+  --color-gray-600: #7f6654;
+  --color-gray-700: #654e3f;
+  --color-gray-800: #4e3b2f;
+  --color-gray-900: #3d2c22;
+  --color-gray-950: #2a1e17;
+
+  /* 松木主色 */
+  --color-mint-50: #fdf7ee;
+  --color-mint-100: #f8ead3;
+  --color-mint-200: #f0d5ab;
+  --color-mint-300: #e6bc80;
+  --color-mint-400: #d9a25e;
+  --color-mint-500: #c88848;
+  --color-mint-600: #b0703a;
+  --color-mint-700: #8f5830;
+  --color-mint-800: #714629;
+  --color-mint-900: #573622;
+
+  /* 柔和砖红（警示） */
+  --color-red-50: #fdf0ec;
+  --color-red-100: #fadcd3;
+  --color-red-200: #f3bfb1;
+  --color-red-300: #e99c88;
+  --color-red-400: #dc7b65;
+  --color-red-500: #cc5f4a;
+  --color-red-600: #b54c3a;
+  --color-red-700: #943d30;
+  --color-red-800: #77332a;
+  --color-red-900: #5f2b24;
+
+  /* 杏色 */
+  --color-orange-50: #fef4ea;
+  --color-orange-100: #fde5cc;
+  --color-orange-200: #f9cc9d;
+  --color-orange-300: #f3ae6c;
+  --color-orange-400: #ea9248;
+  --color-orange-500: #dd7a33;
+  --color-orange-600: #c26428;
+  --color-orange-700: #9f4f22;
+
+  /* 蜂蜜黄（格纹） */
+  --color-yellow-50: #fffaeb;
+  --color-yellow-100: #fdf0c6;
+  --color-yellow-200: #fae29a;
+  --color-yellow-300: #f5cf66;
+  --color-yellow-400: #eebd45;
+  --color-yellow-500: #dea52e;
+  --color-yellow-600: #bd8622;
+  --color-yellow-700: #96671c;
+
+  /* 鼠尾草绿（绿植） */
+  --color-green-50: #f3f7ec;
+  --color-green-100: #e4edd5;
+  --color-green-200: #cadcae;
+  --color-green-300: #adc785;
+  --color-green-400: #93b165;
+  --color-green-500: #7a9a4d;
+  --color-green-600: #627d3d;
+  --color-green-700: #4e6332;
+  --color-green-900: #33401f;
+
+  /* 雾蓝 */
+  --color-blue-50: #f2f5f8;
+  --color-blue-100: #e1e8ef;
+  --color-blue-200: #c6d3e0;
+  --color-blue-300: #a3b8cc;
+  --color-blue-400: #7f9bb5;
+  --color-blue-500: #64819c;
+  --color-blue-600: #506981;
+  --color-blue-700: #415467;
+
+  /* 薰衣草 */
+  --color-purple-50: #f6f2f8;
+  --color-purple-100: #ebe2f0;
+  --color-purple-200: #d8c7e1;
+  --color-purple-500: #9d7fae;
+  --color-purple-600: #8a6a9c;
+  --color-purple-700: #6f5480;
+
+  /* 墙面浅粉 */
+  --color-pink-50: #fdf3f1;
+  --color-pink-100: #fae4e0;
+  --color-pink-200: #f4cdc6;
+  --color-pink-300: #eaafa5;
+  --color-pink-400: #dd8f84;
+  --color-pink-500: #cd736a;
+  --color-pink-600: #b65b55;
+  --color-pink-700: #934842;
+
+  --shadow-xs: 0 1px 2px rgb(110 70 35 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(110 70 35 / 0.05), 0 2px 8px rgb(110 70 35 / 0.05);
+  --shadow-md: 0 4px 14px rgb(110 70 35 / 0.08), 0 1px 3px rgb(110 70 35 / 0.06);
+  --shadow-lg: 0 10px 28px rgb(110 70 35 / 0.1), 0 2px 6px rgb(110 70 35 / 0.06);
+  --shadow-xl: 0 20px 44px rgb(110 70 35 / 0.14), 0 4px 10px rgb(110 70 35 / 0.06);
+  --shadow-2xl: 0 28px 60px rgb(90 55 25 / 0.2);
+}
+
 :root {
-  --mint-50: #f0fdf9;
-  --mint-100: #ccfbef;
-  --mint-200: #99f6e0;
-  --mint-300: #5eead4;
-  --mint-400: #2dd4bf;
-  --mint-500: #14b8a6;
-  --mint-600: #0d9488;
-  --mint-700: #0f766e;
-  --mint-900: #134e4a;
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.9);
-  --glass-shadow: 0 8px 32px rgba(20, 184, 166, 0.08);
+  --radius: 0.875rem;
+
+  --cozy-wall: #f9e9e3;
+  --cozy-wall-shade: #f1d8cf;
+  --cozy-cream: #fffaf2;
+  --cozy-paper: #fffdf8;
+  --cozy-wood-light: #f1d6ad;
+  --cozy-wood: #e2b884;
+  --cozy-wood-mid: #d4a167;
+  --cozy-wood-dark: #b98049;
+  --cozy-wood-edge: #a06a3a;
+  --cozy-floor: #e3b47c;
+  --cozy-honey: #f5d67a;
+  --cozy-sage: #93b165;
+  --cozy-text: #3d2c22;
+  --cozy-line: #efe1cf;
+  --cozy-sunlight: rgb(255 236 186 / 0.55);
+
+  --glass-bg: rgb(255 252 246 / 0.82);
+  --glass-border: #f1e3d0;
+  --glass-shadow: 0 6px 24px rgb(140 90 45 / 0.08);
+
+  --background: var(--cozy-cream);
+  --foreground: var(--cozy-text);
+  --card: var(--cozy-paper);
+  --card-foreground: var(--cozy-text);
+  --popover: var(--cozy-paper);
+  --popover-foreground: var(--cozy-text);
+  --primary: #c88848;
+  --primary-foreground: #fffaf2;
+  --secondary: #f8ead3;
+  --secondary-foreground: #654e3f;
+  --muted: #f6efe5;
+  --muted-foreground: #9c846f;
+  --accent: #fbefd9;
+  --accent-foreground: #654e3f;
+  --destructive: #cc5f4a;
+  --border: #ecdfd0;
+  --input-background: #fffdf8;
+  --switch-background: #e6d5c2;
+  --ring: #e6bc80;
+  --chart-1: #d9a25e;
+  --chart-2: #93b165;
+  --chart-3: #dd8f84;
+  --chart-4: #eebd45;
+  --chart-5: #7f9bb5;
 }
 
-/* 整页浅薄荷绿渐变背景 */
-.page-mint-gradient {
-  background: linear-gradient(165deg, #f0fdf9 0%, #e6faf5 35%, #f8fdfb 70%, #ffffff 100%);
-  min-height: 100%;
+@layer base {
+  body {
+    color: var(--cozy-text);
+    letter-spacing: 0.01em;
+  }
+
+  ::selection {
+    background: #fae29a;
+    color: var(--cozy-text);
+  }
+
+  input,
+  select,
+  textarea {
+    background-color: var(--cozy-paper);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #bea893;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #e3cdb3 transparent;
+  }
 }
 
-/* 毛玻璃：导航、标签栏、卡片、弹窗 */
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-}
+@layer components {
+  /* 页面背景：浅粉墙面 + 窗边暖光 + 奶油色地面 */
+  .page-mint-gradient {
+    background:
+      radial-gradient(ellipse 60% 45% at 8% 0%, var(--cozy-sunlight), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 100% 100%, rgb(241 214 173 / 0.35), transparent 70%),
+      linear-gradient(180deg, #fbefea 0%, #fdf5ee 38%, #fdf7ee 100%);
+    min-height: 100%;
+  }
 
-.glass-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 4px 24px rgba(20, 184, 166, 0.06);
-  border-radius: 1rem;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
 
-/* 卡片 hover：微翘起一角 + 阴影 */
-.glass-card:hover {
-  transform: translateY(-2px) rotate(-0.5deg);
-  box-shadow: 0 12px 40px rgba(20, 184, 166, 0.12);
-}
+  .glass-card {
+    background: linear-gradient(180deg, #fffdf9 0%, #fffaf2 100%);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 4px 18px rgb(140 90 45 / 0.07);
+    border-radius: 1.25rem;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
 
-.glass-modal {
-  background: #fff;
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.12);
-}
+  .glass-card:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 12px 30px rgb(140 90 45 / 0.12);
+  }
 
-/* 主按钮：薄荷绿 */
-.btn-mint {
-  background: var(--mint-500);
-  color: white;
-  transition: background-color 0.2s, transform 0.15s;
-}
-.btn-mint:hover {
-  background: var(--mint-600);
-}
-.btn-mint:active {
-  transform: scale(0.98);
-}
+  .glass-modal {
+    background: linear-gradient(180deg, #fffdf9 0%, #fff8ef 100%);
+    border: 1px solid var(--glass-border);
+    border-radius: 1.5rem;
+    box-shadow: 0 30px 60px rgb(90 55 25 / 0.22), inset 0 1px 0 #fff;
+  }
 
-/* 次要按钮 / 导航项 hover */
-.btn-mint-ghost:hover {
-  background: var(--mint-100);
-  color: var(--mint-700);
-}
+  /* 主按钮：松木实木质感 */
+  .btn-mint {
+    background: linear-gradient(180deg, #dba66b 0%, #c88848 100%);
+    color: #fffaf2;
+    border-radius: 0.875rem;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 2px 0 #a86c37, 0 4px 10px rgb(168 108 55 / 0.25);
+    transition: filter 0.2s, transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-mint:hover {
+    filter: brightness(1.05);
+  }
+  .btn-mint:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 1px 0 #a86c37;
+  }
 
-/* 选中态（Tab、侧边项） */
-.bg-mint-active {
-  background: var(--mint-100);
-  color: var(--mint-700);
-  border-color: var(--mint-500);
-}
+  .btn-mint-ghost {
+    border-radius: 0.75rem;
+  }
+  .btn-mint-ghost:hover {
+    background: #f8ead3;
+    color: #8f5830;
+  }
 
-/* 输入框 focus 环改为薄荷绿 */
-.ring-mint:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--mint-300);
-}
+  /* 选中态：蜂蜜色标签 */
+  .bg-mint-active {
+    background: linear-gradient(180deg, #fff3d6 0%, #fbe6bd 100%);
+    color: #8f5830;
+    border-color: #d9a25e;
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
 
-.border-mint-500 { border-color: var(--mint-500); }
-.text-mint-700 { color: var(--mint-700); }
-.bg-mint-50 { background-color: var(--mint-50); }
-.bg-mint-100 { background-color: var(--mint-100); }
-.bg-mint-500 { background-color: var(--mint-500); }
-.hover\:bg-mint-100:hover { background-color: var(--mint-100); }
-.text-mint-600 { color: var(--mint-600); }
-.text-mint-700 { color: var(--mint-700); }
-.text-mint-900 { color: var(--mint-900); }
-.hover\:text-mint-700:hover { color: var(--mint-700); }
-.focus\:ring-mint-500:focus { box-shadow: 0 0 0 2px var(--mint-500); }
-.border-mint-200 { border-color: var(--mint-200); }
-.bg-mint-500\/10 { background-color: rgba(20, 184, 166, 0.1); }
-.bg-mint-200 { background-color: var(--mint-200); }
-.hover\:bg-mint-200:hover { background-color: var(--mint-200); }
-.hover\:bg-mint-700:hover { background-color: var(--mint-700); }
-.group:hover .group-hover\:bg-mint-100 { background-color: var(--mint-100); }
-.group:hover .group-hover\:text-mint-600 { color: var(--mint-600); }
+  .ring-mint:focus {
+    outline: none;
+    border-color: #e6bc80;
+    box-shadow: 0 0 0 3px rgb(230 188 128 / 0.35);
+  }
+
+  /* 等距房间预览：收纳格与家具的交互态 */
+  .iso-cell {
+    fill: transparent;
+    cursor: pointer;
+    transition: fill 0.15s ease;
+  }
+  .iso-cell:hover {
+    fill: rgb(245 214 122 / 0.28);
+    stroke: #eeb04a;
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+  .iso-cell.is-selected {
+    fill: rgb(245 214 122 / 0.32);
+    stroke: #e39a2f;
+    stroke-width: 2.5px;
+    vector-effect: non-scaling-stroke;
+  }
+  .iso-piece {
+    cursor: pointer;
+  }
+  .iso-piece.is-selected {
+    filter: drop-shadow(0 0 6px rgb(245 176 79 / 0.75));
+  }
+
+  .cozy-range {
+    accent-color: #c88848;
+  }
+
+  .cozy-scene {
+    background:
+      radial-gradient(ellipse 70% 60% at 30% 20%, #fff8ea 0%, transparent 70%),
+      linear-gradient(180deg, #fbf1ea 0%, #f8ebe1 100%);
+  }
+
+  /* 温馨卡片标题旁的小格纹徽记，可选使用 */
+  .cozy-gingham {
+    background-color: #fdf0c6;
+    background-image:
+      linear-gradient(90deg, rgb(238 189 69 / 0.35) 50%, transparent 50%),
+      linear-gradient(0deg, rgb(238 189 69 / 0.35) 50%, transparent 50%);
+    background-size: 10px 10px;
+  }
+}

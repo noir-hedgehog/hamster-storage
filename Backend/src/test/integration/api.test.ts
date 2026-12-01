@@ -149,5 +149,30 @@ describe('API Integration Tests', () => {
       expect(response.body.success).toBe(true);
       expect(Array.isArray(response.body.data)).toBe(true);
     });
+
+    it('should store and return a furniture layout on a storage', async () => {
+      const layout = { version: 1, kind: 'wardrobe', wall: 'back', offset: 2, columns: [] };
+      const response = await request(app)
+        .put(`/api/v1/storages/${storageId}`)
+        .send({ layout })
+        .expect(200);
+      expect(response.body.data.layout).toEqual(layout);
+
+      const fetched = await request(app).get(`/api/v1/storages/${storageId}`).expect(200);
+      expect(fetched.body.data.layout).toEqual(layout);
+
+      const cleared = await request(app)
+        .put(`/api/v1/storages/${storageId}`)
+        .send({ layout: null })
+        .expect(200);
+      expect(cleared.body.data.layout).toBeUndefined();
+    });
+
+    it('should reject a non-object layout', async () => {
+      await request(app)
+        .put(`/api/v1/storages/${storageId}`)
+        .send({ layout: 'not-an-object' })
+        .expect(400);
+    });
   });
 });

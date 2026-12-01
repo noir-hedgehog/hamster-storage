@@ -215,7 +215,7 @@ function AppContent() {
               </button>
               <button
                 onClick={() => setShowDigitalTwin(true)}
-                className="hidden sm:flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
                 title="数字孪生"
               >
                 <Layers className="w-4 h-4 sm:w-5 sm:h-5" />
