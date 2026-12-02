@@ -1,3 +1,5 @@
+import type { StorageLayout } from '../components/room/layoutTypes';
+
 export interface Location {
   id: string;
   name: string;
@@ -33,7 +35,11 @@ export interface Storage {
   floorplanWidth?: number;
   floorplanHeight?: number;
   floorplanRotation?: number;
+  layout?: StorageLayout | null; // 等距房间预览中的家具形态与收纳格（仅顶层收纳使用）
+  created_at?: string;
 }
+
+export type { StorageLayout } from '../components/room/layoutTypes';
 
 export interface Category {
   id: string;

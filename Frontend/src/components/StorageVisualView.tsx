@@ -112,7 +112,7 @@ function createStorageModel(
       // 主框架
       const frame = new THREE.Mesh(
         new THREE.BoxGeometry(width, height, depth),
-        new THREE.MeshStandardMaterial({ color: 0x8b4513, metalness: 0.1, roughness: 0.8 })
+        new THREE.MeshStandardMaterial({ color: 0xd8a86f, metalness: 0.1, roughness: 0.8 })
       );
       frame.position.y = height / 2;
       group.add(frame);
@@ -123,7 +123,7 @@ function createStorageModel(
       for (let i = 1; i <= shelfCount; i++) {
         const verticalBoard = new THREE.Mesh(
           new THREE.BoxGeometry(shelfWidth * 0.1, height, depth * 0.9),
-          new THREE.MeshStandardMaterial({ color: 0x654321, metalness: 0.1, roughness: 0.8 })
+          new THREE.MeshStandardMaterial({ color: 0xbf8a52, metalness: 0.1, roughness: 0.8 })
         );
         verticalBoard.position.set(
           (i / (shelfCount + 1) - 0.5) * width,
@@ -139,7 +139,7 @@ function createStorageModel(
       for (let i = 1; i <= horizontalShelfCount; i++) {
         const horizontalShelf = new THREE.Mesh(
           new THREE.BoxGeometry(width * 0.9, shelfHeight * 0.1, depth * 0.9),
-          new THREE.MeshStandardMaterial({ color: 0x654321, metalness: 0.1, roughness: 0.8 })
+          new THREE.MeshStandardMaterial({ color: 0xbf8a52, metalness: 0.1, roughness: 0.8 })
         );
         horizontalShelf.position.set(0, i * shelfHeight, 0);
         group.add(horizontalShelf);
@@ -173,7 +173,7 @@ function createStorageModel(
       // 主框架
       const frame = new THREE.Mesh(
         new THREE.BoxGeometry(width, height, depth),
-        new THREE.MeshStandardMaterial({ color: 0x8b4513, metalness: 0.1, roughness: 0.8 })
+        new THREE.MeshStandardMaterial({ color: 0xd8a86f, metalness: 0.1, roughness: 0.8 })
       );
       frame.position.y = height / 2;
       group.add(frame);
@@ -184,7 +184,7 @@ function createStorageModel(
       for (let i = 1; i <= shelfCount; i++) {
         const shelf = new THREE.Mesh(
           new THREE.BoxGeometry(width * 0.9, shelfHeight * 0.1, depth * 0.9),
-          new THREE.MeshStandardMaterial({ color: 0x654321, metalness: 0.1, roughness: 0.8 })
+          new THREE.MeshStandardMaterial({ color: 0xbf8a52, metalness: 0.1, roughness: 0.8 })
         );
         shelf.position.set(0, i * shelfHeight, 0);
         group.add(shelf);
@@ -351,7 +351,7 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
     
     // 创建场景
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x1a1a1a);
+    scene.background = new THREE.Color(0xfbefe6);
     sceneRef = scene;
 
     // 创建相机
@@ -380,7 +380,7 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
     rendererRef = renderer;
 
     // 添加光源
-    const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+    const ambientLight = new THREE.AmbientLight(0xfff4e6, 0.9);
     scene.add(ambientLight);
 
     const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
@@ -389,7 +389,7 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
     scene.add(directionalLight);
 
     // 添加网格地面（可控制显示/隐藏）
-    const gridHelper = new THREE.GridHelper(20, 20, 0x444444, 0x222222);
+    const gridHelper = new THREE.GridHelper(20, 20, 0xe0c7a8, 0xefdcc6);
     gridHelper.visible = showGrid;
     scene.add(gridHelper);
     
@@ -443,7 +443,7 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
         roomLayout.height * 0.01
       );
       const floorMaterial = new THREE.MeshStandardMaterial({
-        color: 0x3b82f6,
+        color: 0xc88848,
         transparent: true,
         opacity: 0.2,
         side: THREE.DoubleSide,
@@ -463,7 +463,7 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
       );
       const roomLine = new THREE.LineSegments(
         roomEdges,
-        new THREE.LineBasicMaterial({ color: 0x3b82f6, linewidth: 2 })
+        new THREE.LineBasicMaterial({ color: 0xc88848, linewidth: 2 })
       );
       roomLine.position.y = 0.05;
       roomLine.visible = showRoomBorders;
@@ -504,15 +504,15 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
         const storageDepth = baseDepth + (itemCount / maxItemCount) * baseDepth * 0.5;
 
         // 根据物品数量调整颜色（从绿色到橙色到红色）
-        let storageColor = 0x10b981; // 绿色（空）
+        let storageColor = 0x93b165; // 绿色（空）
         if (itemCount > 0) {
           const fullness = itemCount / Math.max(10, maxItemCount);
           if (fullness < 0.3) {
-            storageColor = 0x10b981; // 绿色（少）
+            storageColor = 0x93b165; // 绿色（少）
           } else if (fullness < 0.7) {
-            storageColor = 0xf59e0b; // 橙色（中等）
+            storageColor = 0xeebd45; // 橙色（中等）
           } else {
-            storageColor = 0xef4444; // 红色（多）
+            storageColor = 0xdc7b65; // 红色（多）
           }
         }
 
@@ -546,7 +546,7 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
         const highlightEdges = new THREE.EdgesGeometry(highlightGeometry);
         const highlightLine = new THREE.LineSegments(
           highlightEdges,
-          new THREE.LineBasicMaterial({ color: 0xffff00, linewidth: 3 })
+          new THREE.LineBasicMaterial({ color: 0xf5b04f, linewidth: 3 })
         );
         highlightLine.position.copy(boxCenter);
         highlightLine.visible = false;
@@ -577,7 +577,7 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
           );
           // 显示物品数量
           if (itemCount > 0) {
-            context.fillStyle = '#10b981';
+            context.fillStyle = '#93b165';
             context.font = '16px Arial';
             context.fillText(
               `${itemCount} 件`,
@@ -857,12 +857,12 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
             previewMesh = createStorageModel(
               draggingTemplate.template.icon || draggingTemplate.template.name,
               defaultSize,
-              0x00ff00
+              0x93b165
             );
             previewMesh.traverse((child) => {
               if (child instanceof THREE.Mesh) {
                 child.material = new THREE.MeshStandardMaterial({
-                  color: 0x00ff00,
+                  color: 0x93b165,
                   transparent: true,
                   opacity: 0.5,
                   metalness: 0.3,
@@ -988,10 +988,10 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
           
           // 选中状态使用更明显的颜色
           if (isEditing3D && storageId === selectedStorageForEdit) {
-            (highlight.material as THREE.LineBasicMaterial).color.setHex(0x00ff00);
+            (highlight.material as THREE.LineBasicMaterial).color.setHex(0x93b165);
             (highlight.material as THREE.LineBasicMaterial).linewidth = 4;
           } else if (storageId === hoveredId) {
-            (highlight.material as THREE.LineBasicMaterial).color.setHex(0xffff00);
+            (highlight.material as THREE.LineBasicMaterial).color.setHex(0xf5b04f);
             (highlight.material as THREE.LineBasicMaterial).linewidth = 3;
           }
         }
@@ -1364,7 +1364,7 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // 绘制背景网格
-      ctx.strokeStyle = '#e5e7eb';
+      ctx.strokeStyle = '#ecdfd0';
       ctx.lineWidth = 1;
       const gridSize = 50;
       for (let x = 0; x < canvas.width; x += gridSize) {
@@ -1388,13 +1388,13 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
         // 绘制连接线（可选：显示地点之间的关系）
         
         // 绘制地点图标
-        ctx.fillStyle = '#3b82f6';
+        ctx.fillStyle = '#c88848';
         ctx.beginPath();
         ctx.arc(pos.x, pos.y, 20, 0, 2 * Math.PI);
         ctx.fill();
 
         // 绘制地点名称
-        ctx.fillStyle = '#1f2937';
+        ctx.fillStyle = '#3d2c22';
         ctx.font = '14px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(pos.name, pos.x, pos.y + 40);
@@ -1407,7 +1407,7 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
         const itemCount = items.filter(item => storageIds.includes(item.storageId)).length;
 
         if (itemCount > 0) {
-          ctx.fillStyle = '#ef4444';
+          ctx.fillStyle = '#dc7b65';
           ctx.beginPath();
           ctx.arc(pos.x + 15, pos.y - 15, 10, 0, 2 * Math.PI);
           ctx.fill();
@@ -1433,11 +1433,11 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // 绘制背景
-      ctx.fillStyle = '#f9fafb';
+      ctx.fillStyle = '#fbf7f1';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // 绘制网格
-      ctx.strokeStyle = '#e5e7eb';
+      ctx.strokeStyle = '#ecdfd0';
       ctx.lineWidth = 1;
       const gridSize = 20;
       for (let x = 0; x < canvas.width; x += gridSize) {
@@ -1474,8 +1474,8 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
 
         // 绘制房间矩形（选中时高亮）
         const isSelected = selectedRoomId === room.id;
-        ctx.fillStyle = isSelected ? '#bfdbfe' : '#dbeafe';
-        ctx.strokeStyle = isSelected ? '#2563eb' : '#3b82f6';
+        ctx.fillStyle = isSelected ? '#f8dfb5' : '#fbecd2';
+        ctx.strokeStyle = isSelected ? '#b0703a' : '#c88848';
         ctx.lineWidth = isSelected ? 3 : 2;
         ctx.fillRect(layout.x, layout.y, layout.width, layout.height);
         ctx.strokeRect(layout.x, layout.y, layout.width, layout.height);
@@ -1506,7 +1506,7 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
           ];
 
           handles.forEach(handle => {
-            ctx.fillStyle = '#3b82f6';
+            ctx.fillStyle = '#c88848';
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -1535,14 +1535,14 @@ export function StorageVisualView({ onClose }: StorageVisualViewProps) {
         );
         
         // 绘制文字
-        ctx.fillStyle = isSelected ? '#1e40af' : '#1f2937';
+        ctx.fillStyle = isSelected ? '#8f5830' : '#3d2c22';
         ctx.fillText(roomName, layout.x + layout.width / 2, layout.y + 20);
 
         // 绘制收纳位置数量
         const roomStorages = storages.filter(s => s.roomId === room.id && !s.parentStorageId);
         const storageCount = roomStorages.length;
         if (storageCount > 0) {
-          ctx.fillStyle = '#6b7280';
+          ctx.fillStyle = '#9c846f';
           ctx.font = '12px sans-serif';
           ctx.fillText(`${storageCount} 个收纳位置`, layout.x + layout.width / 2, layout.y + 40);
         }

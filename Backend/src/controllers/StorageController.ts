@@ -2,6 +2,15 @@ import { Request, Response } from 'express';
 import { StorageModel } from '../models/StorageModel';
 import { CreateStorageDto, UpdateStorageDto } from '../types';
 
+const MAX_LAYOUT_BYTES = 32 * 1024;
+
+function validateLayout(layout: unknown): string | null {
+  if (layout === undefined || layout === null) return null;
+  if (typeof layout !== 'object' || Array.isArray(layout)) return 'layout 必须是对象';
+  if (JSON.stringify(layout).length > MAX_LAYOUT_BYTES) return 'layout 过大';
+  return null;
+}
+
 export class StorageController {
   static async getAll(req: Request, res: Response) {
     try {
@@ -49,6 +58,11 @@ export class StorageController {
         return res.status(400).json({ success: false, error: '房间ID不能为空' });
       }
 
+      const layoutError = validateLayout(data.layout);
+      if (layoutError) {
+        return res.status(400).json({ success: false, error: layoutError });
+      }
+
       // 如果指定了父收纳，验证父收纳存在
       if (data.parentStorageId) {
         const parentStorage = StorageModel.findById(data.parentStorageId);
@@ -68,6 +82,11 @@ export class StorageController {
     try {
       const { id } = req.params;
       const data: UpdateStorageDto = req.body;
+
+      const layoutError = validateLayout(data.layout);
+      if (layoutError) {
+        return res.status(400).json({ success: false, error: layoutError });
+      }
 
       const storage = StorageModel.update(id, data);
       
