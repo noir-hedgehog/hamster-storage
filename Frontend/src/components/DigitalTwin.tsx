@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { useStorage } from '../contexts/StorageContext';
-import { X, Layers, Plus, ZoomIn, ZoomOut, Maximize2, Pencil, Home, List, Sparkles, ChevronRight, Box, GalleryHorizontal, PackageOpen } from 'lucide-react';
+import { X, Layers, Plus, ZoomIn, ZoomOut, Maximize2, Pencil, Home, List, Sparkles, ChevronRight, Box, GalleryHorizontal, BookOpen } from 'lucide-react';
 import type { Storage } from '../types';
 import { IsoRoom } from './room/IsoRoom';
 import { StripRoom } from './room/StripRoom';
-import { BoxRoom } from './room/BoxRoom';
+import { OpenedRoom } from './room/OpenedRoom';
 import { buildRoomScene } from './room/roomScene';
 import { FurnitureEditor, NEW_STORAGE } from './room/FurnitureEditor';
 import { CELL_KIND_LABELS, FURNITURE_KINDS, FURNITURE_TEMPLATES } from './room/furnitureCatalog';
@@ -17,19 +17,20 @@ interface DigitalTwinProps {
 }
 
 type Selection = { furnitureId: string; cellId: string | null } | null;
-type RoomMode = 'iso' | 'strip' | 'box';
+type RoomMode = 'iso' | 'strip' | 'opened';
 
 const ROOM_MODES: { key: RoomMode; label: string; Icon: typeof Box }[] = [
   { key: 'iso', label: '立体角落', Icon: Box },
   { key: 'strip', label: '2D 横版', Icon: GalleryHorizontal },
-  { key: 'box', label: '拆开的盒子', Icon: PackageOpen },
+  { key: 'opened', label: '展开角落', Icon: BookOpen },
 ];
 const ROOM_MODE_KEY = 'digitalTwin.roomMode';
 
 function readRoomMode(): RoomMode {
   try {
     const saved = localStorage.getItem(ROOM_MODE_KEY);
-    return saved === 'strip' || saved === 'box' ? saved : 'iso';
+    if (saved === 'box') return 'opened';
+    return saved === 'strip' || saved === 'opened' ? saved : 'iso';
   } catch {
     return 'iso';
   }
@@ -415,7 +416,7 @@ export function DigitalTwin({ onClose }: DigitalTwinProps) {
                         return <StripRoom {...viewProps} style={{ height: `${zoom * 100}%`, width: 'auto', maxWidth: 'none' }} />;
                       }
                       const size = { width: `${zoom * 100}%`, height: `${zoom * 100}%` };
-                      return roomMode === 'box' ? <BoxRoom {...viewProps} style={size} /> : <IsoRoom {...viewProps} style={size} />;
+                      return roomMode === 'opened' ? <OpenedRoom {...viewProps} style={size} /> : <IsoRoom {...viewProps} style={size} />;
                     })()}
                   </div>
                 ) : (

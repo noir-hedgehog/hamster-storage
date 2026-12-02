@@ -3,6 +3,7 @@ import type { Storage } from '../../types';
 import { bindChildren, inferKind, isValidLayout, templateLayout, countCells } from '../../components/room/furnitureCatalog';
 import { buildRoomScene } from '../../components/room/roomScene';
 import { footprint, furnitureFrame } from '../../components/room/iso';
+import { OPENED_CORNER_DEG, openedBasis, projectOpened } from '../../components/room/OpenedRoom';
 
 const storage = (id: string, name: string, parentStorageId?: string, created_at = '2026-01-01'): Storage => ({
   id,
@@ -96,5 +97,20 @@ describe('furnitureFrame', () => {
     const strip = furnitureFrame(left, { origin: [0, 0], U: [20, 0], D: [-5, 6], Z: [0, -20] });
     expect(strip.visibleEnd).toBe('right');
     expect(strip.P(1, 0, 1)).toEqual([20, -20]);
+  });
+});
+
+describe('opened corner view', () => {
+  it('widens the corner and keeps furniture facing out from its own wall', () => {
+    expect(OPENED_CORNER_DEG).toBeGreaterThanOrEqual(135);
+    const scene = buildRoomScene([storage('w', '衣柜'), storage('bed', '床')], () => []);
+    const wardrobe = scene.pieces.find((p) => p.storage.id === 'w')!;
+    const bed = scene.pieces.find((p) => p.storage.id === 'bed')!;
+    expect(furnitureFrame(wardrobe.layout, openedBasis(wardrobe)).visibleEnd).toBe('right');
+    expect(furnitureFrame(bed.layout, openedBasis(bed)).visibleEnd).toBe('left');
+    // The bed's back edge sits on the left wall, which runs at the opened angle from the corner.
+    const rad = (OPENED_CORNER_DEG * Math.PI) / 180;
+    const s = bed.layout.offset + bed.layout.width;
+    expect(openedBasis(bed).origin).toEqual(projectOpened(Math.cos(rad) * s, Math.sin(rad) * s, 0));
   });
 });
